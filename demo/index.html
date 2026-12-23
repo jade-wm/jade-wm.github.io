@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>JADE-WM · Live Imagination</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search);
+      var embedded = p.get('embedded') === '1';
+      try { if (window.top !== window.self) embedded = true; } catch (e) { embedded = true; }
+      if (embedded) document.documentElement.classList.add('embedded');
+      var th = p.get('theme');
+      if (th === 'dark' || th === 'light') document.documentElement.setAttribute('data-theme', th);
+      var lg = p.get('lang');
+      if (lg === 'en') document.documentElement.lang = 'en';
+    })();
+  </script>
+  <link rel="stylesheet" href="demo.css?v=20261223c">
+</head>
+<body>
+  <a id="home" class="panel glass" href="../">
+    <svg viewBox="0 0 12 12" aria-hidden="true">
+      <path d="M7.5 2.5L4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>JADE-WM</span>
+  </a>
+
+  <div id="title" class="panel">
+    <h1 id="liveTitle">实时神经想象</h1>
+    <div class="sub glass">
+      <span class="key"><span class="dot wm"></span><span id="wmKeyText">世界模型</span></span>
+      <button id="fanToggle" class="toggle off" type="button"
+              data-hint="实时开环推演 +60..+180 ms 天蓝未来轨迹扇"
+              title="切换未来轨迹扇 (f)">
+        <span class="dot fan"></span><span id="fanLabel">未来轨迹</span>
+      </button>
+      <button id="simToggle" class="toggle off" type="button"
+              data-hint="从世界模型当前信念生成真实 2000 Hz 物理对拍"
+              title="切换 MuJoCo 真实物理基准 (s)">
+        <span class="dot sim"></span><span id="simLabel">MuJoCo</span>
+      </button>
+    </div>
+    <div id="depth"></div>
+  </div>
+
+  <div id="splash">
+    <h2></h2>
+    <div></div>
+  </div>
+
+  <div id="dragHint">拖拽机身 — 看它在神经想象中自主稳住</div>
+
+  <div id="dock" class="panel glass">
+    <button id="reset" class="icon" type="button" title="重置状态 (r)" aria-label="reset">
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor"
+           stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3.4 8a4.6 4.6 0 1 0 1.6-3.5"/>
+        <path d="M2.1 2.3v3.4h3.4"/>
+      </svg>
+    </button>
+    <button id="play" class="icon" type="button" title="暂停 / 继续 (Space)" aria-label="play or pause"></button>
+    <span class="sep ctxSep"></span>
+
+    <div id="ctx" class="glass dense">
+      <div class="ctrlRow">
+        <span id="lblPolicy">策略</span>
+        <button id="policyToggle" class="on" type="button" title="切换策略开关 (p)">on</button>
+      </div>
+      <div class="slider">
+        <label for="noise"><span id="lblNoise">动作噪声</span><b id="noiseVal">0.00</b></label>
+        <input id="noise" type="range" min="0" max="0.25" step="0.01" value="0">
+      </div>
+      <div class="slider">
+        <label for="friction"><span id="lblFriction">地面摩擦</span><b id="frictionVal">0.85</b></label>
+        <input id="friction" type="range" min="0.20" max="1.00" step="0.02" value="0.85">
+      </div>
+    </div>
+
+    <button id="ctxBtn" class="icon" type="button" title="参数控制" aria-label="controls">
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor"
+           stroke-width="1.6" stroke-linecap="round">
+        <path d="M2 4.5h12M2 11.5h12"/>
+        <circle cx="6" cy="4.5" r="2" fill="var(--page)"/>
+        <circle cx="10.5" cy="11.5" r="2" fill="var(--page)"/>
+      </svg>
+    </button>
+
+    <span class="sep"></span>
+
+    <button id="motionsBtn" type="button" title="机动动作与策略切换">
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+        <rect x="2" y="3" width="12" height="1.6" rx=".8"/>
+        <rect x="2" y="7.2" width="12" height="1.6" rx=".8"/>
+        <rect x="2" y="11.4" width="12" height="1.6" rx=".8"/>
+      </svg>
+      <span id="motionLabel"><span id="motionCat"></span><span id="motionName">机动动作</span></span>
+    </button>
+
+    <div id="motions" class="glass dense">
+      <div class="modelSegWrap">
+        <div class="modelSegLabel" id="lblModelSeg">实时策略权重切换 (100 Hz)</div>
+        <div class="modelSeg" id="modelSeg">
+          <button type="button" class="mbtn active" data-model="lorm_v14base">LoRM·v14</button>
+          <button type="button" class="mbtn" data-model="lorm_h8cal">LoRM·H8</button>
+          <button type="button" class="mbtn" data-model="s1_240">s1_240</button>
+        </div>
+      </div>
+      <input id="filter" type="text" placeholder="筛选机动动作…" autocomplete="off">
+      <div id="motionList"></div>
+      <div id="wasdNote">支持 WASD / 方向键实时驾驶（Shift 加速）</div>
+    </div>
+  </div>
+
+  <div id="boot" class="panel glass dense">
+    <div id="bootMsg">LOADING JADE-WM V2…</div>
+    <div id="bootBar"><div id="bootFill"></div></div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="main.js?v=20261223c"></script>
+</body>
+</html>

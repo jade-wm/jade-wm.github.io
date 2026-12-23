@@ -1,0 +1,236 @@
+{
+  "kind": "aio6_actor_s1_240",
+  "total_floats": 134065,
+  "bytes": 536260,
+  "initial_qpos": [
+    0.0,
+    0.0,
+    0.24974576937841234,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.17192777069922727,
+    -0.25907133060790927,
+    0.0,
+    -2.8661910442229153,
+    0.2590713306790633,
+    -0.15548441739666793,
+    0.2590713303009932,
+    -0.17192777057645436,
+    -0.5218199174389712,
+    0.0,
+    -2.8661910456942907,
+    0.5218199167766719,
+    -0.3494940896653311,
+    0.5218199174077588,
+    0.0,
+    0.0
+  ],
+  "tensors": [
+    {
+      "name": "actor.encoder.0.weight",
+      "shape": [
+        128,
+        130
+      ],
+      "offset_floats": 0,
+      "length": 16640
+    },
+    {
+      "name": "actor.encoder.0.bias",
+      "shape": [
+        128
+      ],
+      "offset_floats": 16640,
+      "length": 128
+    },
+    {
+      "name": "actor.encoder.2.weight",
+      "shape": [
+        64,
+        128
+      ],
+      "offset_floats": 16768,
+      "length": 8192
+    },
+    {
+      "name": "actor.encoder.2.bias",
+      "shape": [
+        64
+      ],
+      "offset_floats": 24960,
+      "length": 64
+    },
+    {
+      "name": "actor.encoder.4.weight",
+      "shape": [
+        11,
+        64
+      ],
+      "offset_floats": 25024,
+      "length": 704
+    },
+    {
+      "name": "actor.encoder.4.bias",
+      "shape": [
+        11
+      ],
+      "offset_floats": 25728,
+      "length": 11
+    },
+    {
+      "name": "actor.motion_encoder.0.weight",
+      "shape": [
+        64,
+        42
+      ],
+      "offset_floats": 25739,
+      "length": 2688
+    },
+    {
+      "name": "actor.motion_encoder.0.bias",
+      "shape": [
+        64
+      ],
+      "offset_floats": 28427,
+      "length": 64
+    },
+    {
+      "name": "actor.motion_encoder.2.weight",
+      "shape": [
+        32,
+        64
+      ],
+      "offset_floats": 28491,
+      "length": 2048
+    },
+    {
+      "name": "actor.motion_encoder.2.bias",
+      "shape": [
+        32
+      ],
+      "offset_floats": 30539,
+      "length": 32
+    },
+    {
+      "name": "actor.motion_encoder.4.weight",
+      "shape": [
+        16,
+        32
+      ],
+      "offset_floats": 30571,
+      "length": 512
+    },
+    {
+      "name": "actor.motion_encoder.4.bias",
+      "shape": [
+        16
+      ],
+      "offset_floats": 31083,
+      "length": 16
+    },
+    {
+      "name": "actor.film.0.weight",
+      "shape": [
+        48,
+        12
+      ],
+      "offset_floats": 31099,
+      "length": 576
+    },
+    {
+      "name": "actor.film.0.bias",
+      "shape": [
+        48
+      ],
+      "offset_floats": 31675,
+      "length": 48
+    },
+    {
+      "name": "actor.film.2.weight",
+      "shape": [
+        896,
+        48
+      ],
+      "offset_floats": 31723,
+      "length": 43008
+    },
+    {
+      "name": "actor.film.2.bias",
+      "shape": [
+        896
+      ],
+      "offset_floats": 74731,
+      "length": 896
+    },
+    {
+      "name": "actor.layers.0.weight",
+      "shape": [
+        256,
+        65
+      ],
+      "offset_floats": 75627,
+      "length": 16640
+    },
+    {
+      "name": "actor.layers.0.bias",
+      "shape": [
+        256
+      ],
+      "offset_floats": 92267,
+      "length": 256
+    },
+    {
+      "name": "actor.layers.1.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "offset_floats": 92523,
+      "length": 32768
+    },
+    {
+      "name": "actor.layers.1.bias",
+      "shape": [
+        128
+      ],
+      "offset_floats": 125291,
+      "length": 128
+    },
+    {
+      "name": "actor.layers.2.weight",
+      "shape": [
+        64,
+        128
+      ],
+      "offset_floats": 125419,
+      "length": 8192
+    },
+    {
+      "name": "actor.layers.2.bias",
+      "shape": [
+        64
+      ],
+      "offset_floats": 133611,
+      "length": 64
+    },
+    {
+      "name": "actor.head.weight",
+      "shape": [
+        6,
+        64
+      ],
+      "offset_floats": 133675,
+      "length": 384
+    },
+    {
+      "name": "actor.head.bias",
+      "shape": [
+        6
+      ],
+      "offset_floats": 134059,
+      "length": 6
+    }
+  ]
+}

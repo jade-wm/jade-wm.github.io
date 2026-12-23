@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JADE-WM · Jacobian-Aligned Differentiable Electro-Mechanical World Model</title>
+  <meta name="description" content="JADE-WM: Inverted Grey-Box Differentiable Electro-Mechanical World Model in strict FP32 unifying 7-domain wheel-leg contact dynamics and supercapacitor bus sag, training a 577 KiB Rank-12 LoRM STM32H7 policy in 19 minutes on one A100." />
+  <link rel="stylesheet" href="assets/css/tokens.css?v=20261223c" />
+  <link rel="stylesheet" href="assets/css/site.css?v=20261223c" />
+</head>
+<body>
+
+  <!-- Floating Liquid Glass Navigation (Chrome Layer Only) -->
+  <div class="nav-wrap">
+    <nav class="nav-bar" aria-label="Primary">
+      <a href="#top" class="nav-brand">JADE-WM</a>
+      <div class="nav-links">
+        <a href="#closer" data-i18n="nav.closer">世界模型预测</a>
+        <a href="#loop" data-i18n="nav.loop">反置灰盒</a>
+        <a href="#demo" data-i18n="nav.demo">在线试玩</a>
+        <a href="#compare" data-i18n="nav.compare">同屏对拍</a>
+        <a href="#numbers" data-i18n="nav.data">数据与曲线</a>
+      </div>
+      <div class="nav-actions">
+        <button id="themeBtn" class="icon-btn" type="button" aria-label="切换明暗主题">
+          <svg id="themeIcon" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16.5 11.8A6.8 6.8 0 0 1 8.2 3.5a7 7 0 1 0 8.3 8.3Z"/>
+          </svg>
+        </button>
+        <button id="langBtn" class="btn btn-plain mono" type="button" style="height:32px;font-size:12.5px;">EN</button>
+        <button id="navDemoBtn" class="btn btn-primary" type="button" style="height:34px;padding:0 15px;font-size:13.5px;" data-i18n="nav.try">试玩</button>
+      </div>
+    </nav>
+  </div>
+
+  <main>
+    <!-- 1. HERO -->
+    <section id="top" class="hero">
+      <div class="container">
+        <div class="hero-copy">
+          <p class="hero-eyebrow" data-i18n="hero.eyebrow">JADE-WM · Jacobian-Aligned Differentiable Electro-Mechanical World Model</p>
+          <h1 data-i18n="hero.title">因果梯度，不再盲猜。<br>一个世界模型统管机电七域。</h1>
+          <p class="hero-sub" data-i18n="hero.sub">
+            反置灰盒可微世界模型在严格 IEEE-FP32 下统一 2000 Hz 延迟队列、DM-J8009P 二次 ESR 母线压降与五连杆接触动力学。单卡 A100 仅需 19 分钟短时域 BPTT，精调出 577 KiB STM32H7 单网络策略。
+          </p>
+
+          <div class="hero-cta">
+            <button id="heroDemoBtn" class="btn btn-primary btn-lg" type="button" data-i18n="hero.cta">启动 3D 试玩</button>
+            <a href="#closer" class="link-quiet">
+              <span data-i18n="hero.secondary">查看世界模型重影预测</span>
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 5l5 5-5 5"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-media">
+          <video id="heroVideo" autoplay muted loop playsinline poster="media/posters/hero_jadewm.jpg">
+            <source src="media/videos/hero_jadewm.mp4" type="video/mp4" />
+          </video>
+          <button id="heroPauseBtn" class="media-pause-btn" type="button" aria-label="暂停或播放">
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="7" y1="4" x2="7" y2="16"/><line x1="13" y1="4" x2="13" y2="16"/></svg>
+          </button>
+        </div>
+
+        <div class="hero-figures reveal">
+          <div class="figure-item">
+            <strong>0.0000 Nm</strong>
+            <span data-i18n="hero.f1">无损马尔可夫 (s_t, q_t, p) 步进力矩残差（v1 隐藏队列泄漏为 50.83 Nm）</span>
+          </div>
+          <div class="figure-item">
+            <strong>99.2%</strong>
+            <span data-i18n="hero.f2">H=1 轮力矩→俯仰角因果梯度同号率，H=4 跨步雅可比余弦达 0.863</span>
+          </div>
+          <div class="figure-item">
+            <strong>1 A100 · 19m</strong>
+            <span data-i18n="hero.f3">单卡完成六技能短时域 WM-BPTT + Rank-12 LoRM 精调，480 轮零 NaN</span>
+          </div>
+          <div class="figure-item">
+            <strong>7.70 KiB</strong>
+            <span data-i18n="hero.f4">STM32H723VG 全部激活 RAM（+0 B 零增长，8 类 Cube.AI 原生算子）</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SUPERMIMIC-STYLE WORLD-MODEL PREDICTION CLOSER LOOK -->
+    <section id="closer" class="look">
+      <div class="look-band">
+        <div class="container">
+          <div class="sec-header reveal" style="margin-bottom:0;">
+            <p class="sec-kicker" data-i18n="wm.kicker">JADE-WM · +60..+240 ms 多步开环未来轨迹扇</p>
+            <h2 class="sec-title" data-i18n="wm.title">近看世界模型预测。<br>仿真器与未来轨迹扇，同框对拍。</h2>
+            <p class="sec-lead" data-i18n="wm.lead">
+              原色机身（深灰底盘与铝合金五连杆）为 2000 Hz 闭链气弹簧 MuJoCo 真实仿真；天蓝色多步残影扇为训练好的 JADE-WM（wm_v2_best.pt）在不调用物理引擎的情况下，仅凭无损 (s_t[34], q_t[278], p[107]) 连续向前开环推演的 +60..+240 ms 未来轨迹。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="look-panel">
+        <div class="viewer">
+          <!-- Left: Expandable + Mode Pills (SuperMimic interaction) -->
+          <div class="vw-side">
+            <div class="chips" id="chips" role="group" aria-label="World-model counterfactual modes">
+              <div class="chip" data-layer="off" data-open>
+                <button type="button" aria-pressed="true">
+                  <span class="ic" aria-hidden="true">
+                    <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 1v8M1 5h8"/></svg>
+                  </span>
+                  <span data-i18n="wm.c2Title">中途切断策略</span>
+                </button>
+                <p data-i18n="wm.c2Desc">1.1 s 跃起腾空顶点与 5.7 s 高速冲刺中途将电机力矩置零。<b>JADE-WM 连续开环预判重力与 340 N 三次气弹簧下的自由下落与触地坍塌</b>——证明它学到的是真实被动物理，而非背诵动作轨迹。</p>
+              </div>
+
+              <div class="chip" data-layer="on">
+                <button type="button" aria-pressed="false">
+                  <span class="ic" aria-hidden="true">
+                    <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 1v8M1 5h8"/></svg>
+                  </span>
+                  <span data-i18n="wm.c1Title">策略闭环运行</span>
+                </button>
+                <p data-i18n="wm.c1Desc">Rank-12 LoRM 策略直接在世界模型预测的观测上闭环驱动。<b>天蓝色 +60..+240 ms 未来轨迹扇全程紧贴跃起缓冲与 2.0 m/s 急刹</b>，支撑单卡 19 分钟短时域策略梯度精调。</p>
+              </div>
+
+              <div class="chip" data-layer="slip">
+                <button type="button" aria-pressed="false">
+                  <span class="ic" aria-hidden="true">
+                    <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 1v8M1 5h8"/></svg>
+                  </span>
+                  <span data-i18n="wm.c3Title">低摩擦打滑与母线压降</span>
+                </button>
+                <p data-i18n="wm.c3Desc">6.8 s 急刹瞬间地面摩擦骤降至 μ = 0.22 且超电母线收紧至 320 W。<b>由于 p[107] 显式暴露摩擦与内阻，未来轨迹扇准确预判车轮打滑滑移与端电压下探。</b></p>
+              </div>
+            </div>
+            <p class="vw-desc" id="vwDesc" aria-live="polite"></p>
+          </div>
+
+          <!-- Right: Seamless Pure-White Studio Stage with 3 Frame-Locked Videos -->
+          <div class="stage">
+            <p class="vw-key">
+              <span class="vk vk-sim" aria-hidden="true"></span>
+              <span data-i18n="wm.keySim">MuJoCo 闭链真实物理</span>
+              <span class="vk vk-wm" aria-hidden="true"></span>
+              <span data-i18n="wm.keyWm">JADE-WM 开环未来轨迹扇 (+60..+240 ms)</span>
+            </p>
+            <div class="ph vid" id="wmStageBox">
+              <video class="on" data-layer="off" muted playsinline preload="auto"
+                     poster="media/posters/wm_poster.jpg?v=20261223c" data-poster="media/posters/wm_poster.jpg?v=20261223c"
+                     src="media/videos/wm_off.mp4?v=20261223c"
+                     aria-label="MuJoCo simulator and JADE-WM sky-blue future trajectory fan"></video>
+              <video data-layer="on" muted playsinline preload="auto"
+                     src="media/videos/wm_on.mp4?v=20261223c" aria-hidden="true"></video>
+              <video data-layer="slip" muted playsinline preload="auto"
+                     src="media/videos/wm_slip.mp4?v=20261223c" aria-hidden="true"></video>
+            </div>
+            <div class="stage-meta">
+              <span class="stage-read" id="stageRead">Frame 0 / 125</span>
+              <span class="mono" style="font-size:11px;color:var(--label-secondary);" data-i18n="wm.holdoutNote">wm_v2_best.pt · 56,143 留出窗口实测</span>
+            </div>
+          </div>
+
+          <!-- Bottom: Segmented Two-Motion Timeline Scrubber with Event Markers -->
+          <div class="vw-ctrl">
+            <div class="scrub">
+              <div class="scrub-out" id="scrubOut"><span class="so-m" id="scrubMotion">高腿跃起</span><span id="scrubSec"> 0.0 s</span></div>
+              <button class="scrub-play" id="scrubPlay" type="button" aria-label="Pause the video">
+                <svg viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path id="scrubIcon" d="M3 1.5h3v11H3zM8 1.5h3v11H8z"/></svg>
+              </button>
+              <div class="rail" id="rail" data-mode="off">
+                <div class="rmarks" id="rmarks" aria-hidden="true">
+                  <span class="rm rm-off" data-i18n="wm.markOff">切断策略</span>
+                  <span class="rm rm-off" data-i18n="wm.markOff">切断策略</span>
+                  <span class="rm rm-slip" id="rmSlip" data-i18n="wm.markSlip">摩擦 μ = 0.22 · 320 W</span>
+                </div>
+                <div class="rtrack" id="rtrack" aria-hidden="true">
+                  <span class="rseg"><i></i></span>
+                  <span class="rseg"><i></i></span>
+                  <i class="rk rk-off"></i>
+                  <i class="rk rk-off"></i>
+                  <i class="rk rk-slip"></i>
+                </div>
+                <input id="scrub" type="range" min="0" max="9.2" step="0.01" value="0" aria-label="World-model prediction timeline" />
+                <div class="ticks" id="ticks" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. HOW IT WORKS: ONE LOOP, TWO LEARNERS & INVERTED GREY-BOX -->
+    <section id="loop">
+      <div class="container">
+        <div class="sec-header reveal">
+          <p class="sec-kicker" data-i18n="arch.kicker">工作原理 · 反置灰盒与短时域 BPTT</p>
+          <h2 class="sec-title" data-i18n="arch.title">一个闭环，两组学习器。<br>已知物理绝不重学。</h2>
+          <p class="sec-lead" data-i18n="arch.lead">
+            策略梯度从不穿过非光滑接触仿真器。我们将全部已知的 2000 Hz 延迟环形队列、双次 PD 与 DM-J8009P 二次 ESR 母线压降剥离为严格 FP32 解析层，切断状态-动作共线性捷径，让残差集成网络只学习未知的五连杆接触动力学。
+          </p>
+        </div>
+
+        <div class="arch-shell reveal">
+          <div class="arch-bar">
+            <div class="seg" id="archTabs" role="tablist">
+              <button class="seg-btn active" data-arch="loop" type="button" data-i18n="arch.t1">Collect · Fit · Imagine 闭环</button>
+              <button class="seg-btn" data-arch="greybox" type="button" data-i18n="arch.t2">反置灰盒内部与 STM32 部署</button>
+            </div>
+            <span class="mono" style="color:var(--label-secondary);" id="archBadge">cos(MJ_FD, WM_AD) = 0.947</span>
+          </div>
+
+          <!-- Tab 1: SuperMimic-style One Loop, Two Learners -->
+          <div class="arch-canvas" id="archLoopWrap">
+            <svg class="arch-svg" viewBox="0 0 940 264" aria-label="One loop two learners">
+              <defs>
+                <marker id="ahGray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0 0L10 5L0 10z" fill="var(--label-tertiary)"/>
+                </marker>
+                <marker id="ahBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0 0L10 5L0 10z" fill="var(--info)"/>
+                </marker>
+              </defs>
+
+              <g class="arch-node" data-node="collect" data-step="0">
+                <rect class="node-frame" x="16" y="42" width="248" height="134" rx="10"/>
+                <text class="n-kicker" x="36" y="70">01 · COLLECT · 7 DOMAINS</text>
+                <text class="n-title" x="36" y="96">MuJoCo + 8-Branch Secant</text>
+                <text class="n-sub" x="36" y="120">采集无损 (s_t[34], q_t[278], p[107])</text>
+                <text class="n-kicker" x="36" y="148">8 路正交动作微扰 · 单环境故障隔离</text>
+              </g>
+
+              <path class="arch-wire" d="M264 109 H326" marker-end="url(#ahGray)"/>
+              <path class="arch-wire-fill" data-seg="0" d="M264 109 H326"/>
+
+              <g class="arch-node selected" data-node="fit" data-step="1">
+                <rect class="node-frame" x="326" y="42" width="272" height="134" rx="10"/>
+                <text class="n-kicker" x="346" y="70">02 · FIT · STRICT IEEE-FP32</text>
+                <text class="n-title" x="346" y="96">JADE-WM v2 (4,000 Steps)</text>
+                <text class="n-sub" x="346" y="120">解析机电前端 + 5× 残差接触集成</text>
+                <text class="n-kicker" x="346" y="148">方向割线损失对齐 ∂s/∂a · 禁用 bf16</text>
+              </g>
+
+              <path class="arch-wire" d="M598 109 H660" marker-end="url(#ahGray)"/>
+              <path class="arch-wire-fill" data-seg="1" d="M598 109 H660"/>
+
+              <g class="arch-node" data-node="imagine" data-step="2">
+                <rect class="node-frame" x="660" y="42" width="264" height="134" rx="10"/>
+                <text class="n-kicker" x="680" y="70">03 · IMAGINE · H=4 / H=8</text>
+                <text class="n-title" x="680" y="96">Guarded Short-Horizon</text>
+                <rect class="arch-step-box" x="680" y="112" width="22" height="20" rx="4"/>
+                <rect class="arch-step-box" x="708" y="112" width="22" height="20" rx="4"/>
+                <rect class="arch-step-box" x="736" y="112" width="22" height="20" rx="4"/>
+                <rect class="arch-step-box" x="764" y="112" width="22" height="20" rx="4"/>
+                <text class="n-kicker" x="796" y="126">+ V_critic[175]</text>
+                <text class="n-kicker" x="680" y="154">16% 软接触衰减 · 逐拍 V_eff 护栏</text>
+              </g>
+
+              <!-- Top return loop: updated LoRM policy acts in online MuJoCo anchor -->
+              <path class="arch-wire" d="M792 42 V16 H140 V42" marker-end="url(#ahGray)"/>
+              <path class="arch-wire-fill" data-seg="2" d="M792 42 V16 H140 V42"/>
+              <text class="mono" x="466" y="12" text-anchor="middle" fill="var(--label-secondary)">在线真实交互锚定 · 冻结世界模型权重防策略剥削</text>
+
+              <!-- Bottom analytic BPTT gradient arrow -->
+              <path class="arch-bptt-wire" d="M876 202 H692" marker-end="url(#ahBlue)"/>
+              <g class="arch-node" data-node="bptt" data-step="3">
+                <rect class="node-frame" x="280" y="196" width="380" height="50" rx="8"/>
+                <text class="n-sub" x="470" y="218" text-anchor="middle">一阶解析策略梯度 BPTT (create_graph=False)</text>
+                <text class="n-kicker" x="470" y="236" text-anchor="middle">Rank-12 LoRM 正交子空间更新 · 1 A100 × 19 min · 0 NaN</text>
+              </g>
+              <text class="mono" x="804" y="232" text-anchor="middle" fill="var(--info)">∂J / ∂θ (FP32 AD)</text>
+            </svg>
+          </div>
+
+          <!-- Tab 2: Inverted Grey-Box Internals -> Rank-12 LoRM STM32H7 -->
+          <div class="arch-canvas" id="archGreyWrap" style="display:none;">
+            <svg class="arch-svg" viewBox="0 0 940 250" aria-label="Inverted grey-box internals and STM32 deployment">
+              <g class="arch-node" data-node="contract" data-step="0">
+                <rect class="node-frame" x="14" y="34" width="204" height="142" rx="10"/>
+                <text class="n-kicker" x="30" y="60">MARKOV INPUT · 419-D</text>
+                <text class="n-title" x="30" y="86">(s_t, q_t, p, H_1cm)</text>
+                <text class="n-sub" x="30" y="110">s_t[34] · q_t[278] 队列</text>
+                <text class="n-sub" x="30" y="132">p[107] 刚体/阻尼/气弹簧/电</text>
+                <text class="n-kicker" x="30" y="158">87 张 1.0 cm 地形高度图</text>
+              </g>
+
+              <path class="arch-wire" d="M218 105 H256"/>
+              <path class="arch-wire-fill" data-seg="0" d="M218 105 H256"/>
+
+              <g class="arch-node" data-node="bus2k" data-step="1">
+                <rect class="node-frame" x="256" y="34" width="224" height="142" rx="10"/>
+                <text class="n-kicker" x="272" y="60">ANALYTIC LAYER · 2000 HZ</text>
+                <text class="n-title" x="272" y="86">DiffActuatorBus v2</text>
+                <text class="n-sub" x="272" y="110">20×0.5ms 环形延迟 + t_infer</text>
+                <text class="n-sub" x="272" y="132">2-Pass qdd + DM8009 压降</text>
+                <text class="n-kicker" x="272" y="158">输出实加冲量 (τ_h1, τ_h2), V_eff</text>
+              </g>
+
+              <path class="arch-wire" d="M480 105 H518"/>
+              <path class="arch-wire-fill" data-seg="1" d="M480 105 H518"/>
+
+              <g class="arch-node" data-node="ensemble" data-step="2">
+                <rect class="node-frame" x="518" y="34" width="196" height="142" rx="10"/>
+                <text class="n-kicker" x="534" y="60">ZERO-SHORTCUT NN</text>
+                <text class="n-title" x="534" y="86">5× Residual MLP</text>
+                <text class="n-sub" x="534" y="110">剔除 a_t / a_{t-1} 捷径输入</text>
+                <text class="n-sub" x="534" y="132">仅接收实加力矩与 p_mech</text>
+                <text class="n-kicker" x="534" y="158">3D 轮心/膝点精确离地间隙</text>
+              </g>
+
+              <path class="arch-wire" d="M714 105 H750"/>
+              <path class="arch-wire-fill" data-seg="2" d="M714 105 H750"/>
+
+              <g class="arch-node" data-node="stm32" data-step="3">
+                <rect class="node-frame" x="750" y="34" width="176" height="142" rx="10"/>
+                <text class="n-kicker" x="766" y="60">STM32H723VG · 100 HZ</text>
+                <text class="n-title" x="766" y="86">Rank-12 LoRM</text>
+                <text class="n-sub" x="766" y="110">577.3 KiB Flash</text>
+                <text class="n-sub" x="766" y="132">7.70 KiB RAM (+0 B)</text>
+                <text class="n-kicker" x="766" y="158">8 Cube.AI Ops · 158k MACC</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="arch-foot">
+            <div>
+              <strong id="archTitle"></strong>
+              <p id="archText"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact FP32 Autograd 6x6 Jacobian Matrix Inspector -->
+        <div class="jac-card reveal">
+          <div class="jac-card-copy">
+            <p class="sec-kicker" style="margin-bottom:6px;" data-i18n="wm.jacKicker">严格 IEEE-FP32 一阶自动微分</p>
+            <h3 class="jac-card-title" data-i18n="wm.jacTitle">实时检视 6 × 6 解析雅可比 ∂s<sub>t+1</sub> / ∂a<sub>t</sub></h3>
+            <p class="jac-card-desc" data-i18n="wm.jacDesc">
+              切换上方三种物理时刻并悬停热力图单元格，查看 JADE-WM 穿过 20 子步环形延迟与 DM-J8009P 二次端电压判别式反传至 6 轴动作的真实导数（蓝色为正响应，珊瑚红为负响应）。
+            </p>
+            <div class="seg" id="jacSnapSeg" style="margin-top:14px;">
+              <button type="button" class="seg-btn active" data-jsnap="leap_apex" data-i18n="wm.js1">跃起腾空顶点</button>
+              <button type="button" class="seg-btn" data-jsnap="high_speed_sprint" data-i18n="wm.js2">2.0 m/s 高腿冲刺</button>
+              <button type="button" class="seg-btn" data-jsnap="low_mu_braking" data-i18n="wm.js3">μ=0.22 + 320W 压降急刹</button>
+            </div>
+          </div>
+          <div class="jac-card-viz">
+            <div class="jac-frame">
+              <canvas id="jacCanvas" width="184" height="184"></canvas>
+            </div>
+            <div class="jac-hover mono" id="jacHoverInfo" data-i18n="wm.jacHover">悬停网格查看 ∂状态 / ∂动作</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. LIVE NEURAL WORLD-MODEL IMAGINATION SANDBOX (INLINE + FULLSCREEN) -->
+    <section id="demo" class="band">
+      <div class="container">
+        <div class="sec-header reveal">
+          <p class="sec-kicker" data-i18n="demo.kicker">Live Imagination · 浏览器内纯神经世界模型实时推演</p>
+          <h2 class="sec-title" data-i18n="demo.title">浏览器正在梦出这台机器人。<br>也可一键接入 MuJoCo 同框对拍。</h2>
+          <p class="sec-lead" data-i18n="demo.lead">
+            默认无物理引擎：Web Worker 以 100 Hz 直接运行 12.8 MiB IEEE-FP32 JADE-WM 世界模型权重（wm_v2_best.pt）与 2000 Hz 解析母线层，实时画出 +40..+160 ms 天蓝未来轨迹扇。点击左上角「MuJoCo」即可从世界模型当前信念直接生成真实 2000 Hz 闭链物理同框对拍。
+          </p>
+        </div>
+
+        <div class="demo-inline-box scroll-stage" id="demoBox">
+          <img class="demo-inline-poster" id="demoPosterImg" src="media/posters/demo_poster.jpg?v=20261223c" alt="JADE-WM Live Neural Imagination" />
+          <div class="demo-inline-cta" id="demoInlineCta">
+            <button id="startInlineDemoBtn" class="btn btn-primary btn-lg" type="button">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.2 2.3 13 8l-8.8 5.7Z"/></svg>
+              <span data-i18n="demo.launch">启动实时神经想象</span>
+            </button>
+            <span class="demo-inline-note mono" data-i18n="demo.note">12.8 MB JADE-WM v2 · 100 Hz 纯浏览器神经推演 · 支持拖拽扰动与摩擦调节</span>
+          </div>
+          <button id="stopInlineDemoBtn" class="demo-stop-pill" type="button" hidden data-i18n="demo.stop">停止</button>
+        </div>
+
+        <div class="demo-foot-bar">
+          <span class="mono" style="font-size:12px;color:var(--label-secondary);" data-i18n="demo.meta">左上角可切换「未来轨迹扇」与「MuJoCo 真实物理」· 底部可切断策略、调低摩擦或热切换 LoRM / s1_240</span>
+          <a href="demo/index.html?v=20261223c" target="_blank" rel="noopener" class="link-quiet" style="font-size:14px;">
+            <span data-i18n="demo.newTab">新标签页全屏打开</span>
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13L13 7M8 7h5v5"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ONE STRESS TEST, TWO POLICIES (SIDE-BY-SIDE) & CLEAN STUDIO REEL -->
+    <section id="compare">
+      <div class="container">
+        <div class="sec-header reveal">
+          <p class="sec-kicker" data-i18n="cmp.kicker">同一极限工况 · 两代策略同屏对拍</p>
+          <h2 class="sec-title" data-i18n="cmp.title">24.8 kN 砸底，归零。</h2>
+          <p class="sec-lead" data-i18n="cmp.lead">
+            单步蒸馏（DAgger）看不见当前轮力矩在 80 ms 后引发的质心俯仰角动量耦合；而无视母线内阻的策略会在爆发推伸时触发端电压削顶。世界模型多步解析梯度让单一权重同时获得前瞻抗仰与柔和触地。
+          </p>
+        </div>
+
+        <div class="reveal">
+          <div class="reel-controls">
+            <div class="seg" id="cmpTabs" role="tablist">
+              <button class="seg-btn active" data-cmp="ab_snap" type="button" data-i18n="cmp.t1">G5e 高腿 -2↔+2 急反向</button>
+              <button class="seg-btn" data-cmp="ab_jump" type="button" data-i18n="cmp.t2">G7 450 mm 压降跳台</button>
+              <button class="seg-btn" data-cmp="ab_stair" type="button" data-i18n="cmp.t3">G1 两级台阶柔触攀爬</button>
+            </div>
+            <span class="reel-metric" id="cmpMetric">3/4 Falls (24.8 kN) → 4/4 PASS (0.0 N · min pitch -1.5°)</span>
+          </div>
+
+          <div class="reel-stage scroll-stage">
+            <div class="ab-labels">
+              <div class="ab-col-head base">
+                <strong data-i18n="cmp.leftTitle">Stage 1 DAgger 基线 (s1_240)</strong>
+                <span id="cmpLeftStat">后仰倾覆 · 峰值 24.8 kN</span>
+              </div>
+              <div class="ab-col-head ours">
+                <strong data-i18n="cmp.rightTitle">JADE-WM LoRM (1 A100 × 19 min)</strong>
+                <span id="cmpRightStat">4/4 零跌倒 · 0.0 N · -1.5°</span>
+              </div>
+            </div>
+            <video id="cmpVideo" autoplay muted loop playsinline poster="media/posters/ab_snap.jpg">
+              <source src="media/videos/ab_snap.mp4" type="video/mp4" />
+            </video>
+            <button id="cmpPauseBtn" class="media-pause-btn" type="button" aria-label="暂停或播放">
+              <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="7" y1="4" x2="7" y2="16"/><line x1="13" y1="4" x2="13" y2="16"/></svg>
+            </button>
+          </div>
+
+          <div class="reel-foot">
+            <p class="reel-caption" id="cmpCaption"></p>
+          </div>
+
+          <details class="raw-details" open>
+            <summary>
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 5l5 5-5 5"/></svg>
+              <span data-i18n="cmp.soloToggle">四项突破技能洁净白棚单机位录制</span>
+            </summary>
+            <div class="raw-grid">
+              <div class="raw-item">
+                <video autoplay muted loop playsinline preload="metadata" poster="media/posters/reel_snap.jpg">
+                  <source src="media/videos/reel_snap.mp4" type="video/mp4" />
+                </video>
+                <p data-i18n="cmp.solo1">G5e 0.33 m 高腿急反向：min pitch -1.5°，0 N 触地</p>
+              </div>
+              <div class="raw-item">
+                <video autoplay muted loop playsinline preload="metadata" poster="media/posters/reel_jump480.jpg">
+                  <source src="media/videos/reel_jump480.mp4" type="video/mp4" />
+                </video>
+                <p data-i18n="cmp.solo2">G7 压降跳箱：轴距跃高 48.7 cm，Ve_min 18.73 V</p>
+              </div>
+              <div class="raw-item">
+                <video autoplay muted loop playsinline preload="metadata" poster="media/posters/reel_stair.jpg">
+                  <source src="media/videos/reel_stair.mp4" type="video/mp4" />
+                </video>
+                <p data-i18n="cmp.solo3">G1 两级 20 cm 台阶：12/12 满贯，撞击力降 2.0 kN</p>
+              </div>
+              <div class="raw-item">
+                <video autoplay muted loop playsinline preload="metadata" poster="media/posters/reel_highland.jpg">
+                  <source src="media/videos/reel_highland.mp4" type="video/mp4" />
+                </video>
+                <p data-i18n="cmp.solo4">G2 高地下行：主动空中收腿 84.6 mm，60-seed 60/60</p>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. SCRUBBABLE HORIZON/TRAINING CURVES + NUMBERS & HARDWARE SPECS -->
+    <section id="numbers" class="band">
+      <div class="container">
+        <div class="sec-header reveal">
+          <p class="sec-kicker" data-i18n="num.kicker">雅可比审计 · 收敛曲线 · 板端规格</p>
+          <h2 class="sec-title" data-i18n="num.title">为什么是 40 毫秒，<br>每一组梯度都有据可查。</h2>
+          <p class="sec-lead" data-i18n="num.lead">
+            在 56,143 个留出窗口与 112 组单环境双尺度有限差分探针上实测：地形域在 H=4 (40 ms) 兼具 0.863 雅可比余弦与 98.6% 因果同号率，而 360° 翻身域在 80 ms 上物理 C¹ 自洽度仅 0.06，直接决定了分层短时域护栏设计。
+          </p>
+        </div>
+
+        <!-- SuperMimic-style Interactive Scrubbable Curve Card -->
+        <div class="curve-card reveal">
+          <div class="curve-head">
+            <div>
+              <h3 id="curveTitle">Gate 1B 跨步长雅可比对齐度 (MJ_FD vs WM_AD)</h3>
+              <p id="curveSubtitle">移动指针查看各预测时域 H 的机械余弦、轮→俯仰同号率、母线梯度余弦与翻身域非光滑退化</p>
+            </div>
+            <div class="seg" id="curveTabs" role="tablist">
+              <button class="seg-btn active" data-curve="jacobian" type="button" data-i18n="num.c1">雅可比 vs 步长 H</button>
+              <button class="seg-btn" data-curve="bptt" type="button" data-i18n="num.c2">19 min BPTT 收敛日志</button>
+            </div>
+          </div>
+          <div class="curve-stage">
+            <canvas id="curveCanvas" width="1000" height="240" tabindex="0" aria-label="Interactive training and Jacobian chart"></canvas>
+          </div>
+          <div class="curve-foot">
+            <span class="mono" id="curveReadout" style="color:var(--label);font-weight:600;"></span>
+            <span data-i18n="num.curveHint">移动鼠标或按左右方向键逐点检视实测记录</span>
+          </div>
+        </div>
+
+        <div class="bench-head reveal">
+          <div>
+            <p class="sec-kicker" data-i18n="num.bKicker">门禁对拍与消融实验</p>
+            <h3 style="font-family:var(--font-display);font-size:28px;font-weight:600;letter-spacing:-0.024em;margin:0;" data-i18n="num.bTitle">从 True Gate 0 到真实板端口径盲测。</h3>
+          </div>
+          <div class="seg" id="benchTabs" role="tablist">
+            <button class="seg-btn active" data-bench="wmfidelity" type="button" data-i18n="num.t1">世界模型 v1 → v2</button>
+            <button class="seg-btn" data-bench="stage4gates" type="button" data-i18n="num.t2">Stage 4 原生闸门</button>
+            <button class="seg-btn" data-bench="lormablation" type="button" data-i18n="num.t3">LoRM 与板端资源</button>
+          </div>
+        </div>
+
+        <div class="reveal">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:16px;">
+            <span id="benchSub" style="font-size:14px;color:var(--label-secondary);"></span>
+            <span class="mono" style="color:var(--label-secondary);" id="benchLegend"></span>
+          </div>
+          <div class="bench-list" id="benchList"></div>
+        </div>
+
+        <div class="specs-grid reveal">
+          <div class="spec-col">
+            <h3>JADE-WM v2 · FP32 Engine</h3>
+            <p class="spec-sub" data-i18n="sp.wmsub">反置灰盒可微机电世界模型（单卡 NVIDIA A100 80GB 实测）</p>
+            <dl class="spec-dl">
+              <div><dt data-i18n="sp.contract">马尔可夫状态契约</dt><dd>s_t[34] + q_t[278] + p[107]</dd></div>
+              <div><dt data-i18n="sp.terrain">地形几何库</dt><dd>87 Maps · 1.0 cm (1001×1001)</dd></div>
+              <div><dt data-i18n="sp.bus">解析机电前端</dt><dd>20×0.5 ms Ring + 2-Pass DM8009</dd></div>
+              <div><dt data-i18n="sp.ens">残差接触网络</dt><dd>5× ResMLP (width 512, IEEE-FP32)</dd></div>
+              <div><dt data-i18n="sp.holdout">Gate 1A 穷举留出窗</dt><dd>56,143 windows · score 0.682</dd></div>
+              <div><dt data-i18n="sp.jac">Gate 1B 雅可比 (H=1 / 4)</dt><dd>cos 0.947 / 0.863 · wp 99.2%</dd></div>
+              <div><dt data-i18n="sp.wall">Stage 4 训练耗时</dt><dd>18.8 min (120 iters · 0 NaN)</dd></div>
+            </dl>
+          </div>
+
+          <div class="spec-col">
+            <h3>STM32H723VG · LoRM Actor</h3>
+            <p class="spec-sub" data-i18n="sp.h7sub">底盘六合一策略板端代码生成（ST Edge AI Core v10.1.0 实测）</p>
+            <dl class="spec-dl">
+              <div><dt data-i18n="sp.core">主控处理器</dt><dd>Cortex-M7 @ 550 MHz · 100 Hz</dd></div>
+              <div><dt data-i18n="sp.arch">网络拓扑</dt><dd>FiLM + Rank-12 LoRM + MotionEnc</dd></div>
+              <div><dt data-i18n="sp.io">张量接口</dt><dd>obs[78] + hist[130] → act[6]</dd></div>
+              <div><dt data-i18n="sp.params">参数与乘加量</dt><dd>146,896 params · 158,266 MACC</dd></div>
+              <div><dt data-i18n="sp.flash">权重 Flash (RO)</dt><dd>591,156 B (577.30 KiB)</dd></div>
+              <div><dt data-i18n="sp.ram">激活 RAM (RW)</dt><dd>7,880 B (7.70 KiB · +0 B)</dd></div>
+              <div><dt data-i18n="sp.ops">算子白名单与误差</dt><dd>8 Native Ops · max_err 7.87e-6</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. FAQ -->
+    <section id="faq">
+      <div class="container">
+        <div class="faq-head reveal">
+          <h2 class="sec-title" data-i18n="faq.title">常见问题。</h2>
+          <button id="faqAllBtn" class="btn btn-plain" type="button" data-i18n="faq.expand">全部展开</button>
+        </div>
+        <div class="faq-list reveal" id="faqList"></div>
+      </div>
+    </section>
+
+    <!-- 8. CITATION & FOOTER -->
+    <section id="cite" class="band" style="padding:84px 0;">
+      <div class="container">
+        <div class="reading reveal">
+          <p class="sec-kicker">BibTeX</p>
+          <h2 style="font-family:var(--font-display);font-size:28px;font-weight:600;letter-spacing:-0.02em;margin:0 0 10px;" data-i18n="cite.title">
+            JADE-WM · 雅可比对齐的可微机电轮腿世界模型
+          </h2>
+
+          <div class="cite-block">
+            <button id="copyBibBtn" class="btn cite-copy" type="button" data-i18n="cite.copy">复制</button>
+            <pre class="bibtex" id="bibtexCode">@misc{jadewm2026,
+  title  = {JADE-WM: Jacobian-Aligned Differentiable Electro-Mechanical World Model
+            for Unified Closed-Chain Wheel-Legged Control},
+  year   = {2026},
+  note   = {Inverted Grey-Box FP32 World Model (1 A100 x 19 min) + Rank-12 LoRM Policy on STM32H723VG (577.3 KiB Flash, 7.70 KiB RAM)}
+}</pre>
+          </div>
+        </div>
+
+        <footer class="site-foot">
+          <span data-i18n="cite.scope">JADE-WM · Inverted Grey-Box World Model &amp; Rank-12 LoRM</span>
+          <span class="mono">NVIDIA A100 FP32 → STM32H723VG</span>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/js/site.js?v=20261223d"></script>
+</body>
+</html>
